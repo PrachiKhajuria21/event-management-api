@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import EventRepository from "../repositories/event.repository";
+import { GetEventOptions } from "../interface/event.interface";
 
 class EventController {
   private eventRepo = new EventRepository();
@@ -125,15 +126,23 @@ class EventController {
 
   public getEventsFromDb = async (req: Request, res: Response) => {
     try {
-      const {page,category_id} = req.query
-      const { data: events, error } = await this.eventRepo.getEvent({page,category_id});
+      const options: GetEventOptions = {
+        page: Number(req.query.page) || 1,
+        category_id: req.query.category_id 
+          ? Array.isArray(req.query.category_id) 
+            ? req.query.category_id as string[]
+            : req.query.category_id as string
+          : undefined,
+      };
+
+      const { data: events, error } = await this.eventRepo.getEvent(options);
       if (error) {
         throw error;
       }
-      return res.status(201).json({
+      return res.status(200).json({
         success: true,
         data: events,
-        message: "Event created successfully",
+        message: "Events fetched successfully",
       });
     } catch (error) {
       return res.status(500).json({

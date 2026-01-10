@@ -7,10 +7,10 @@ export const eventSchema = new Schema<EventInterface>(
     description: { type: String },
     start_time: { type: Date, required: true },
     end_time: { type: Date, required: true },
-     category_id: {
+     category_id: [{
             type: mongoose.Schema.Types.ObjectId,
             ref: "category",
-        },
+        }],
   },
   { timestamps: true }
 );

@@ -23,7 +23,9 @@ class EventRepository {
       const skip = (page - 1) * 10;
       let filter: any = {};
       if (category_id) {
-        filter.category_id = category_id;
+        filter.category_id = {
+          $in: Array.isArray(category_id) ? category_id : [category_id],
+        };
       }
 
       const data = await eventModel
@@ -31,9 +33,9 @@ class EventRepository {
         .skip(skip)
         .limit(10)
         .populate("category_id", "name")
-        .sort({start_time:1});
-      const total = await eventModel.countDocuments()
-      return { data: {data,total}, error: null };
+        .sort({ start_time: 1 });
+      const total = await eventModel.countDocuments(filter);
+      return { data: { data, total }, error: null };
     } catch (error) {
       console.log("error in getEvent ", error);
       return { data: null, error: error };

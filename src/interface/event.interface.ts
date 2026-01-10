@@ -5,10 +5,10 @@ export interface EventInterface{
    description?:string,
    start_time:Date,
    end_time:Date,
-   category_id:ObjectId
+   category_id:ObjectId[]
 }
 
 export interface GetEventOptions {
    page:number,
-   category_id:string
+   category_id:string|string[]|undefined
 }
