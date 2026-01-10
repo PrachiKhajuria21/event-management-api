@@ -32,8 +32,8 @@ class EventRepository {
         .limit(10)
         .populate("category_id", "name")
         .sort({start_time:1});
-      // const 
-      return { data: data, error: null };
+      const total = await eventModel.countDocuments()
+      return { data: {data,total}, error: null };
     } catch (error) {
       console.log("error in getEvent ", error);
       return { data: null, error: error };
