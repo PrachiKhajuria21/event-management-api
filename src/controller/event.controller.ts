@@ -7,7 +7,19 @@ class EventController {
 
   public createEventInDb = async (req: Request, res: Response) => {
     try {
-      console.log("Hello", req.body);
+      const { start_time, end_time } = req.body;
+      
+      // Validate end_time is after start_time
+      const startDate = new Date(start_time);
+      const endDate = new Date(end_time);
+
+      if (endDate <= startDate) {
+        return res.status(400).json({
+          success: false,
+          message: "End time must be after start time",
+        });
+      }
+
       const { error } = await this.eventRepo.createEvent(req.body);
       if (error) {
         return res.status(500).json({
@@ -190,13 +202,13 @@ class EventController {
   public checkEventOverlap = async (req: Request, res: Response) => {
     try {
       const { start_time, end_time, event_id } = req.body;
-      console.log("BODY", req.body)
+      console.log("<<<<<<<<<<<", event_id)
       const { data: overlappingEvent, error } = await this.eventRepo.checkOverlap(
         new Date(start_time),
         new Date(end_time),
-        event_id
+        event_id ? event_id.toString() : undefined
       );
-      console.log("Over", overlappingEvent)
+
       if (error) {
         return res.status(500).json({
           success: false,
@@ -204,10 +216,10 @@ class EventController {
           error: error instanceof Error ? error.message : error,
         });
       }
-
+      console.log("<<<<<<<<<<<<<<<<<<>", overlappingEvent)
       if (overlappingEvent) {
         // Double-check: if the overlapping event is the same as the event being updated, ignore it
-        if (event_id && overlappingEvent._id.toString() === event_id) {
+        if (event_id && overlappingEvent.id === event_id) {
           return res.status(200).json({
             success: true,
             hasOverlap: false,
@@ -219,6 +231,7 @@ class EventController {
           success: true,
           hasOverlap: true,
           message: "Event overlaps with an existing event",
+          overlappingEvent,
         });
       }
 
@@ -228,7 +241,6 @@ class EventController {
         message: "No overlapping events found",
       });
     } catch (error) {
-      console.log("ERRRRORRR",error)
       return res.status(500).json({
         success: false,
         message: "Error while checking event overlap",

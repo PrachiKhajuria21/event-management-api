@@ -2,6 +2,8 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-export const ENV={
-    MONGODB_CONNECTION_URL:process.env.MONGODB_CONNECTION_URL
+export const ENV = {
+    DATABASE_URL: process.env.DATABASE_URL,
+    NODE_ENV: process.env.NODE_ENV || "development",
+    PORT: process.env.PORT || 3000
 }

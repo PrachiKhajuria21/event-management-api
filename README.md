@@ -8,7 +8,7 @@ A robust backend API for managing events with category support, overlap detectio
 
 ### Prerequisites
 - Node.js (v16 or higher)
-- MongoDB (cloud instance)
+- PostgreSQL (v12 or higher)
 - npm or yarn package manager
 
 ### Installation & Setup
@@ -24,21 +24,36 @@ A robust backend API for managing events with category support, overlap detectio
    npm install
    ```
 
-3. **Configure environment variables**
-   - Copy `.env.example` to `.env`
+3. **Set up PostgreSQL database**
+   - Create a new PostgreSQL database:
+   ```sql
+   CREATE DATABASE event_management;
+   ```
 
-4. **Seed the database with categories**
+4. **Configure environment variables**
+   - Copy `.env.example` to `.env`
+   - Update with your PostgreSQL connection:
+   ```
+   DATABASE_URL=postgresql://username:password@localhost:5432/event_management
+   ```
+
+5. **Run database migrations**
+   ```bash
+   npm run migrate
+   ```
+
+6. **Seed the database with categories**
    ```bash
    npm run seed:categories
    ```
 
-5. **Run the development server**
+7. **Run the development server**
    ```bash
    npm run dev
    ```
    The server will start on the configured port (default: 3000)
 
-6. **Build for production**
+8. **Build for production**
    ```bash
    npm run build
    npm start
@@ -61,7 +76,6 @@ A robust backend API for managing events with category support, overlap detectio
 1. **Real-time Overlap Detection**
    - Implemented a dedicated endpoint (`/event/check-overlap`) to check for event overlaps before creation/update
    - Allows frontend to show warnings in real-time as users input event times
-   - Prevents scheduling conflicts by detecting overlapping time slots
 
 2. **Category Management as Arrays**
    - Events support multiple categories (many-to-many relationship)
@@ -122,10 +136,6 @@ A robust backend API for managing events with category support, overlap detectio
    - Console.log statements instead of proper logging
    - **Improvement**: Integrate Winston or Pino for structured logging
 
-4. **API Documentation**
-   - No Swagger/OpenAPI documentation
-   - **Improvement**: Add Swagger UI for interactive API documentation
-
 ## ⏱️ Time Spent
 
 Approximately **3-4 hours** were spent on this project, distributed as follows:
@@ -142,9 +152,9 @@ Approximately **3-4 hours** were spent on this project, distributed as follows:
    - Why: Industry-standard Node.js framework, mature ecosystem, excellent middleware support
    - Use case: HTTP server and routing
 
-2. **Mongoose** (v9.1.2)
-   - Why: Elegant MongoDB object modeling, built-in validation, middleware hooks
-   - Use case: Database ORM and schema management
+2. **pg (node-postgres)** (v8.11.3)
+   - Why: Non-blocking PostgreSQL client for Node.js, excellent performance, connection pooling
+   - Use case: Database driver and query execution
 
 3. **Joi** (v18.0.2)
    - Why: Powerful schema validation, clear error messages, TypeScript support
@@ -184,7 +194,7 @@ Approximately **3-4 hours** were spent on this project, distributed as follows:
 
 2. **Repository Pattern**
    - Database logic isolated in repository layer
-   - Easy to swap MongoDB for another database if needed
+   - Easy to swap PostgreSQL for another database if needed
    - Can implement caching layer (Redis) without changing controllers
 
 3. **Async/Await Pattern**
@@ -239,7 +249,7 @@ src/
 ├── middleware/      # Express middleware (validation, DB connection)
 ├── repositories/    # Database operations (data access layer)
 ├── routes/          # API route definitions
-├── schemas/         # Mongoose schemas and models
+├── schemas/         # Database table definitions (PostgreSQL)
 ├── seeders/         # Database seeders
 ├── validations/     # Joi validation schemas
 ├── app.ts           # Express app setup
@@ -251,8 +261,35 @@ src/
 Create a `.env` file in the root directory:
 
 ```env
-MONGODB_URI=mongodb://localhost:27017/event-management
+DATABASE_URL=postgresql://username:password@localhost:5432/event_management
+PORT=3000
+NODE_ENV=development
 ```
+
+## 📊 Database Schema
+
+### Tables
+
+**events**
+- id (SERIAL PRIMARY KEY)
+- name (VARCHAR)
+- description (TEXT)
+- start_time (TIMESTAMP)
+- end_time (TIMESTAMP)
+- created_at (TIMESTAMP)
+- updated_at (TIMESTAMP)
+
+**categories**
+- id (SERIAL PRIMARY KEY)
+- name (VARCHAR UNIQUE)
+- created_at (TIMESTAMP)
+- updated_at (TIMESTAMP)
+
+**event_categories** (Junction table)
+- id (SERIAL PRIMARY KEY)
+- event_id (INTEGER, FK to events)
+- category_id (INTEGER, FK to categories)
+- created_at (TIMESTAMP)
 
 ## 📄 License
 

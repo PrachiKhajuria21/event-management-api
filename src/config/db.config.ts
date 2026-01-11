@@ -1,31 +1,53 @@
-import mongoose from "mongoose";
+import { Pool } from "pg";
 import { config } from "dotenv";
 import { ENV } from "../constant";
 
 config();
-let isConnected: boolean = false;
+
+let pool: Pool | null = null;
+
 export const connectDB = async () => {
-  if (isConnected) {
-    return;
+  if (pool) {
+    return pool;
   }
+
   try {
-    const mongoUri = ENV.MONGODB_CONNECTION_URL;
-    console.log("mongoUri :>>> ", mongoUri);
-    if (!mongoUri) {
+    const connectionString = ENV.DATABASE_URL;
+    console.log("Connecting to PostgreSQL...");
+    
+    if (!connectionString) {
       throw new Error(
-        "MONGODB_CONNECTION_URL is not defined in environment variables"
+        "DATABASE_URL is not defined in environment variables"
       );
     }
-    console.log("Connecting to MongoDB...");
-    const db = await mongoose.connect(mongoUri);
-    if (db) {
-      console.log(`* * * MongoDB Connection Successfully..! * * *`);
-    } else {
-      console.log(`* * * MongoDB Connection Failure..! * * *`);
-    }
-    isConnected = db.connections[0].readyState === 1;
+
+    pool = new Pool({
+      connectionString,
+      ssl: ENV.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
+    });
+
+    const client = await pool.connect();
+    console.log(`* * * PostgreSQL Connection Successfully..! * * *`);
+    client.release();
+
+    return pool;
   } catch (error) {
-    console.log("error :>> ", error);
+    console.log("PostgreSQL connection error :>> ", error);
     throw error;
+  }
+};
+
+export const getPool = (): Pool => {
+  if (!pool) {
+    throw new Error("Database pool not initialized. Call connectDB first.");
+  }
+  return pool;
+};
+
+export const closeDB = async () => {
+  if (pool) {
+    await pool.end();
+    pool = null;
+    console.log("PostgreSQL connection closed");
   }
 };

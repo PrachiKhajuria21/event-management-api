@@ -4,7 +4,8 @@
     "dev": "ts-node src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-     "seed:categories": "ts-node src/seeders/category.seeder.ts"
+    "seed:categories": "ts-node src/seeders/category.seeder.ts",
+    "migrate": "ts-node src/config/migrations.ts"
   },
   "dependencies": {
     "axios": "^1.13.2",
@@ -12,14 +13,14 @@
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "joi": "^18.0.2",
-    "mongodb": "^7.0.0",
-    "mongoose": "^9.1.2",
-    "path": "^0.12.7"
+    "path": "^0.12.7",
+    "pg": "^8.16.3"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^25.0.5",
+    "@types/pg": "^8.16.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   }
