@@ -39,7 +39,6 @@ const seedCategories = async () => {
 
     console.log("✅ Categories seeded successfully");
     
-    // Display seeded categories
     const result = await pool.query("SELECT * FROM categories ORDER BY id");
     console.log("\nSeeded categories:");
     console.table(result.rows);

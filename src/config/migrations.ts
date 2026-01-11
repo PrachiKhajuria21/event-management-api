@@ -13,7 +13,6 @@ const runMigrations = async () => {
   try {
     console.log("Running database migrations...");
 
-    // Enable UUID extension
     await pool.query(`
       CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
     `);
@@ -57,7 +56,6 @@ const runMigrations = async () => {
     `);
     console.log("✓ Event_categories junction table created");
 
-    // Create indexes for better query performance
     await pool.query(`
       CREATE INDEX IF NOT EXISTS idx_events_start_time ON events(start_time);
       CREATE INDEX IF NOT EXISTS idx_events_end_time ON events(end_time);
@@ -66,7 +64,6 @@ const runMigrations = async () => {
     `);
     console.log("✓ Indexes created");
 
-    // Create trigger function to update updated_at timestamp
     await pool.query(`
       CREATE OR REPLACE FUNCTION update_updated_at_column()
       RETURNS TRIGGER AS $$
@@ -77,7 +74,6 @@ const runMigrations = async () => {
       $$ language 'plpgsql';
     `);
 
-    // Create triggers for auto-updating updated_at
     await pool.query(`
       DROP TRIGGER IF EXISTS update_categories_updated_at ON categories;
       CREATE TRIGGER update_categories_updated_at

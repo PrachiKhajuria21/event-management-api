@@ -1,5 +1,5 @@
 export interface EventInterface {
-   id?: string;  // UUID
+   id?: string;
    name: string;
    description?: string;
    start_time: Date;
@@ -9,8 +9,8 @@ export interface EventInterface {
 }
 
 export interface EventCategoryInterface {
-   event_id: string;  // UUID
-   category_id: string;  // UUID
+   event_id: string;  
+   category_id: string;  
 }
 
 export interface EventWithCategories extends EventInterface {
@@ -18,7 +18,7 @@ export interface EventWithCategories extends EventInterface {
 }
 
 export interface CategoryInfo {
-   id: string;  // UUID
+   id: string; 
    name: string;
 }
 

@@ -1,5 +1,5 @@
 export interface CategoryInterface {
-  id?: string;  // UUID
+  id?: string;  
   name: string;
   created_at?: Date;
   updated_at?: Date;
