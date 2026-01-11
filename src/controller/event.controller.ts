@@ -128,8 +128,8 @@ class EventController {
     try {
       const options: GetEventOptions = {
         page: Number(req.query.page) || 1,
-        category_id: req.query.category_id 
-          ? Array.isArray(req.query.category_id) 
+        category_id: req.query.category_id
+          ? Array.isArray(req.query.category_id)
             ? req.query.category_id as string[]
             : req.query.category_id as string
           : undefined,
@@ -182,6 +182,56 @@ class EventController {
       return res.status(500).json({
         success: false,
         message: "Error while fetching events from database",
+        error: error instanceof Error ? error.message : error,
+      });
+    }
+  };
+
+  public checkEventOverlap = async (req: Request, res: Response) => {
+    try {
+      const { start_time, end_time, event_id } = req.body;
+      console.log("BODY", req.body)
+      const { data: overlappingEvent, error } = await this.eventRepo.checkOverlap(
+        new Date(start_time),
+        new Date(end_time),
+        event_id
+      );
+      console.log("Over", overlappingEvent)
+      if (error) {
+        return res.status(500).json({
+          success: false,
+          message: "Error checking for overlapping events",
+          error: error instanceof Error ? error.message : error,
+        });
+      }
+
+      if (overlappingEvent) {
+        // Double-check: if the overlapping event is the same as the event being updated, ignore it
+        if (event_id && overlappingEvent._id.toString() === event_id) {
+          return res.status(200).json({
+            success: true,
+            hasOverlap: false,
+            message: "No overlapping events found",
+          });
+        }
+
+        return res.status(200).json({
+          success: true,
+          hasOverlap: true,
+          message: "Event overlaps with an existing event",
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        hasOverlap: false,
+        message: "No overlapping events found",
+      });
+    } catch (error) {
+      console.log("ERRRRORRR",error)
+      return res.status(500).json({
+        success: false,
+        message: "Error while checking event overlap",
         error: error instanceof Error ? error.message : error,
       });
     }

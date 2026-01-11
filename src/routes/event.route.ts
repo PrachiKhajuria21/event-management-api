@@ -1,7 +1,7 @@
 import express, { Router } from "express";
 import EventController from "../controller/event.controller";
 import { validateRequest } from "../middleware/validation.middleware";
-import  { createEventValidationSchema, updateEventValidationSchema } from "../validations/event.validation";
+import  { createEventValidationSchema, updateEventValidationSchema, checkOverlapValidationSchema } from "../validations/event.validation";
 
 class EventRoute {
   public router: Router = express.Router();
@@ -33,6 +33,11 @@ class EventRoute {
      this.router.delete(
       `${this.path}`,
       this.eventController.deleteEventInDb
+    );
+    this.router.post(
+      `${this.path}/check-overlap`,
+      validateRequest(checkOverlapValidationSchema),
+      this.eventController.checkEventOverlap
     );
   }
 }

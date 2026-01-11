@@ -74,6 +74,34 @@ class EventRepository {
       return { data: null, error };
     }
   };
+
+  public checkOverlap = async (
+    start_time: Date,
+    end_time: Date,
+    excludeEventId?: string
+  ) => {
+    try {
+      const filter: any = {
+        start_time: { $lt: new Date(end_time) },
+        end_time: { $gt: new Date(start_time) },
+      };
+
+      // Exclude the event being updated from overlap check
+      if (excludeEventId) {
+        filter._id = { $ne: excludeEventId };
+      }
+
+      const overlappingEvent = await eventModel
+        .findOne(filter)
+        .select("_id name start_time end_time")
+        .populate("category_id", "name");
+    
+      return { data: overlappingEvent, error: null };
+    } catch (error) {
+      console.error("error in checkOverlap", error);
+      return { data: null, error };
+    }
+  };
 }
 
 export default EventRepository;
