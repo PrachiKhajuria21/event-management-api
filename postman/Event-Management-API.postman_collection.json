@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "event-management-api-collection",
 		"name": "Event Management API",
-		"description": "Complete API collection for Event Management System with PostgreSQL and UUID support",
+		"description": "Complete API collection for Event Management System with PostgreSQL",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
