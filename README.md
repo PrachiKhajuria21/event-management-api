@@ -260,8 +260,6 @@ Create a `.env` file in the root directory:
 
 ```env
 DATABASE_URL=postgresql://username:password@localhost:5432/event_management
-PORT=3000
-NODE_ENV=development
 ```
 
 ## 📊 Database Schema
