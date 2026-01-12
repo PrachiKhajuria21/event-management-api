@@ -2,8 +2,6 @@
 
 A robust backend API for managing events with category support, overlap detection, and real-time validation.
 
-> **Note**: This is the backend API only. The frontend application is in a separate folder.
-
 ## 🚀 Steps to Run the Backend Server Locally
 
 ### Prerequisites

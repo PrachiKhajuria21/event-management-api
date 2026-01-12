@@ -69,7 +69,7 @@ class CategoryRepository {
 
       return { data: result.rows[0], error: null };
     } catch (error) {
-      console.log("error in updateCategory", error);
+      console.log("error in updateCategoryy", error);
       return { data: null, error: error };
     }
   };

@@ -1,0 +1,367 @@
+{
+	"info": {
+		"_postman_id": "event-management-api-collection",
+		"name": "Event Management API",
+		"description": "Complete API collection for Event Management System with PostgreSQL and UUID support",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Events",
+			"item": [
+				{
+					"name": "Create Event",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Tech Conference 2026\",\n  \"description\": \"Annual technology conference featuring latest innovations\",\n  \"start_time\": \"2026-03-15T09:00:00Z\",\n  \"end_time\": \"2026-03-15T17:00:00Z\",\n  \"category_id\": [\n    \"{{category_id_1}}\",\n    \"{{category_id_2}}\"\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/event/create",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"event",
+								"create"
+							]
+						},
+						"description": "Create a new event with multiple categories. Category IDs must be valid UUIDs from the categories table."
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Events",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/event/all?page=1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"event",
+								"all"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number for pagination (10 items per page)"
+								}
+							]
+						},
+						"description": "Get all events with pagination. Returns 10 events per page."
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Events (Filtered by Category)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/event/all?page=1&category_id={{category_id_1}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"event",
+								"all"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "category_id",
+									"value": "{{category_id_1}}",
+									"description": "Filter by category UUID"
+								}
+							]
+						},
+						"description": "Get events filtered by a specific category. You can add multiple category_id parameters for multiple categories."
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Events (Multiple Categories)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/event/all?page=1&category_id={{category_id_1}}&category_id={{category_id_2}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"event",
+								"all"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "category_id",
+									"value": "{{category_id_1}}"
+								},
+								{
+									"key": "category_id",
+									"value": "{{category_id_2}}"
+								}
+							]
+						},
+						"description": "Get events that belong to multiple categories."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Event by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/event?eventId={{event_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"event"
+							],
+							"query": [
+								{
+									"key": "eventId",
+									"value": "{{event_id}}",
+									"description": "UUID of the event"
+								}
+							]
+						},
+						"description": "Get a single event by its UUID with populated category information."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Event",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Tech Conference 2026 - Updated\",\n  \"description\": \"Updated description for the conference\",\n  \"start_time\": \"2026-03-15T10:00:00Z\",\n  \"end_time\": \"2026-03-15T18:00:00Z\",\n  \"category_id\": [\n    \"{{category_id_1}}\"\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/event/update?eventId={{event_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"event",
+								"update"
+							],
+							"query": [
+								{
+									"key": "eventId",
+									"value": "{{event_id}}",
+									"description": "UUID of the event to update"
+								}
+							]
+						},
+						"description": "Update an existing event. All fields are optional - only send the fields you want to update."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Event",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/event?eventId={{event_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"event"
+							],
+							"query": [
+								{
+									"key": "eventId",
+									"value": "{{event_id}}",
+									"description": "UUID of the event to delete"
+								}
+							]
+						},
+						"description": "Delete an event by its UUID. This will also remove all category associations (cascade delete)."
+					},
+					"response": []
+				},
+				{
+					"name": "Check Event Overlap",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"start_time\": \"2026-03-15T09:00:00Z\",\n  \"end_time\": \"2026-03-15T17:00:00Z\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/event/check-overlap",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"event",
+								"check-overlap"
+							]
+						},
+						"description": "Check if a time slot overlaps with existing events. Used for real-time validation before creating an event."
+					},
+					"response": []
+				},
+				{
+					"name": "Check Event Overlap (Exclude Event)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"start_time\": \"2026-03-15T09:00:00Z\",\n  \"end_time\": \"2026-03-15T17:00:00Z\",\n  \"event_id\": \"{{event_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/event/check-overlap",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"event",
+								"check-overlap"
+							]
+						},
+						"description": "Check overlap while excluding a specific event (useful when updating an event to avoid detecting itself as overlap)."
+					},
+					"response": []
+				}
+			],
+			"description": "All event-related endpoints including CRUD operations and overlap checking."
+		},
+		{
+			"name": "Categories",
+			"item": [
+				{
+					"name": "Get All Categories",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/category/all",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"category",
+								"all"
+							]
+						},
+						"description": "Get all available categories. Use the returned UUIDs when creating/updating events."
+					},
+					"response": []
+				}
+			],
+			"description": "Category-related endpoints."
+		},
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "Server Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								""
+							]
+						},
+						"description": "Check if the server is running."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "event_id",
+			"value": "550e8400-e29b-41d4-a716-446655440000",
+			"type": "string",
+			"description": "Sample event UUID - replace with actual event ID"
+		},
+		{
+			"key": "category_id_1",
+			"value": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+			"type": "string",
+			"description": "Sample category UUID - get from Get All Categories endpoint"
+		},
+		{
+			"key": "category_id_2",
+			"value": "a3bb189e-8bf9-3888-9912-ace4e6543002",
+			"type": "string",
+			"description": "Sample category UUID - get from Get All Categories endpoint"
+		}
+	]
+}
